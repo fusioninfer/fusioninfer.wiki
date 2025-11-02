@@ -107,10 +107,6 @@ spec:
                   nvidia.com/gpu: 1
 ```
 
-Gateway:
-- [llm-d Inference Router Architecture](https://github.com/llm-d/llm-d-inference-scheduler/blob/main/docs/architecture.md)
-- [Disaggregated Prefill/Decode Inference Serving in llm-d](https://github.com/llm-d/llm-d-inference-scheduler/blob/main/docs/dp.md)
-
 ### AutoscalingPolicy
 
 ```yaml
@@ -143,3 +139,22 @@ spec:
           targetMetric: "vllm:request_decode_time_seconds"
           targetValue: "0.05"
 ```
+
+## Research
+
+### Gateway
+
+- [llm-d Inference Router Architecture](https://github.com/llm-d/llm-d-inference-scheduler/blob/main/docs/architecture.md)
+- [Disaggregated Prefill/Decode Inference Serving in llm-d](https://github.com/llm-d/llm-d-inference-scheduler/blob/main/docs/dp.md)
+
+### Multi-Node
+
+- [ai-dynamo/grove](https://github.com/ai-dynamo/grove)
+- [Volcano Multi-Node Inference](https://kthena.volcano.sh/docs/user-guide/multi-node-inference)
+
+### GPU Allocation
+
+- 1. Allows selecting specific types of GPU.
+- 2. The same GPU can be shared by multiple tasks, with each utilizing only a portion of the GPU's resources.
+
+<img width="2968" height="1596" alt="CleanShot 2025-11-02 at 12 15 56@2x" src="https://github.com/user-attachments/assets/7b07ffad-e073-43ce-a72a-7387adae3afa" />
