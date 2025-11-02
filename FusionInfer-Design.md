@@ -144,6 +144,7 @@ spec:
 
 ### Model Loading
 
+- [Kthena Sidecar model loader](https://github.com/volcano-sh/kthena/blob/main/examples/model-serving/gpu-pd-disaggregation.yaml#L17-L28)
 - [Model Caching with Fluid: Cloud-Native Data Orchestration and Acceleration](https://github.com/ai-dynamo/dynamo/blob/main/docs/kubernetes/model_caching_with_fluid.md)
 - [KServe Local Model Cache](https://kserve.github.io/website/docs/model-serving/generative-inference/modelcache/localmodel)
 
