@@ -154,7 +154,7 @@ spec:
 
 ### GPU Allocation
 
-- 1. Allows selecting specific types of GPU.
-- 2. The same GPU can be shared by multiple tasks, with each utilizing only a portion of the GPU's resources.
+- Allows selecting specific types of GPU.
+- The same GPU can be shared by multiple tasks, with each utilizing only a portion of the GPU's resources.
 
-<img width="2968" height="1596" alt="CleanShot 2025-11-02 at 12 15 56@2x" src="https://github.com/user-attachments/assets/7b07ffad-e073-43ce-a72a-7387adae3afa" />
+<img width="3032" height="1642" alt="CleanShot 2025-11-02 at 12 19 10@2x" src="https://github.com/user-attachments/assets/9a10d1aa-83ae-4b70-a39e-16415fad8d20" />
