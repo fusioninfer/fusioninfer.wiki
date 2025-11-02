@@ -142,10 +142,17 @@ spec:
 
 ## Research
 
+### Model Loading
+
+- [Model Caching with Fluid: Cloud-Native Data Orchestration and Acceleration](https://github.com/ai-dynamo/dynamo/blob/main/docs/kubernetes/model_caching_with_fluid.md)
+- [KServe Local Model Cache](https://kserve.github.io/website/docs/model-serving/generative-inference/modelcache/localmodel)
+
 ### Gateway
 
 - [llm-d Inference Router Architecture](https://github.com/llm-d/llm-d-inference-scheduler/blob/main/docs/architecture.md)
 - [Disaggregated Prefill/Decode Inference Serving in llm-d](https://github.com/llm-d/llm-d-inference-scheduler/blob/main/docs/dp.md)
+- [Feature: Precise Prefix Cache Aware Routing](https://llm-d.ai/docs/guide/Installation/precise-prefix-cache-aware)
+- [KV-Cache Manager](https://github.com/llm-d/llm-d-kv-cache-manager)
 
 ### Multi-Node
 
