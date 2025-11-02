@@ -107,6 +107,10 @@ spec:
                   nvidia.com/gpu: 1
 ```
 
+Gateway:
+- [llm-d Inference Router Architecture](https://github.com/llm-d/llm-d-inference-scheduler/blob/main/docs/architecture.md)
+- [Disaggregated Prefill/Decode Inference Serving in llm-d](https://github.com/llm-d/llm-d-inference-scheduler/blob/main/docs/dp.md)
+
 ### AutoscalingPolicy
 
 ```yaml
