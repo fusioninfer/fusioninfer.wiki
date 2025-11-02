@@ -152,6 +152,12 @@ spec:
 - [ai-dynamo/grove](https://github.com/ai-dynamo/grove)
 - [Volcano Multi-Node Inference](https://kthena.volcano.sh/docs/user-guide/multi-node-inference)
 
+### Autoscaling
+
+- [StormService Role-Level Autoscaling](https://aibrix.readthedocs.io/latest/features/autoscaling/metric-based-autoscaling.html#stormservice-role-level-autoscaling)
+- [Autoscaling with KEDA](https://kserve.github.io/website/docs/model-serving/predictive-inference/autoscaling/keda-autoscaler)
+- [Autoscaling with Knative Pod Autoscaler](https://kserve.github.io/website/docs/model-serving/predictive-inference/autoscaling/kpa-autoscaler?_highlight=knative)
+
 ### GPU Allocation
 
 - Allows selecting specific types of GPU.
