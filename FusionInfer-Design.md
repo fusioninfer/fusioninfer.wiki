@@ -157,4 +157,4 @@ spec:
 - Allows selecting specific types of GPU.
 - The same GPU can be shared by multiple tasks, with each utilizing only a portion of the GPU's resources.
 
-<img width="3032" height="1642" alt="CleanShot 2025-11-02 at 12 19 10@2x" src="https://github.com/user-attachments/assets/9a10d1aa-83ae-4b70-a39e-16415fad8d20" />
+<img alt="CleanShot 2025-11-02 at 12 19 10@2x" src="https://github.com/user-attachments/assets/9a10d1aa-83ae-4b70-a39e-16415fad8d20" />
