@@ -8,11 +8,11 @@ Gateway
 
 
 ## Gateway API Inference Extension
-Gateway API Inference Extension 是一个官方的 Kubernetes 项目，目标是优化在 k8s 上 AI 模型 Workload 的使用体验。
+Gateway API Inference Extension 是一个官方的 Kubernetes-sigs 项目，目标是优化在 k8s 上部署 AI Workload 的使用体验。
 
 <img width="902" height="457" alt="image" src="https://github.com/user-attachments/assets/3ab217fe-6d17-4cb4-ac15-de50665f674e" />
 
-Gateway API Inference Extension 引入了 两个专注于推理场景的 API 资源，每个资源对应生成式 AI 服务流程中的特定用户角色（persona）：
+Gateway API Inference Extension 引入了 两个推理场景的 API CRD `InferencePool` `InferenceObjective`, ，每个资源对应生成式 AI 服务流程中的特定用户角色：
 
 资源 | 对应角色 | 职责
 -- | -- | --
@@ -21,7 +21,7 @@ InferenceObjective | AI 应用开发者 / 调度策略设计者 | 定义单次�
 
 ### InferencePool（推理池）
 定义
-InferencePool 表示一组专用于推理的 Pod，以及用于向其路由请求的扩展组件（如 Endpoint Picker）。
+InferencePool 表示一组推理的 Pods，以及用于向其路由请求的扩展组件（如 Endpoint Picker）。
 在 Gateway API 模型中的定位
 - 它被视为一种 “后端”（backend）资源。
 - 可以使用 InferencePool 替代 Service。
