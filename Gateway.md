@@ -7,4 +7,189 @@ Gateway
 
 
 
-- Envoy Ai Gateway with InferencePool
+## Gateway API Inference Extension
+Gateway API Inference Extension 是一个官方的 Kubernetes 项目，目标是优化在 k8s 上 AI 模型 Workload 的使用体验。
+
+<img width="902" height="457" alt="image" src="https://github.com/user-attachments/assets/3ab217fe-6d17-4cb4-ac15-de50665f674e" />
+
+Gateway API Inference Extension 引入了 两个专注于推理场景的 API 资源，每个资源对应生成式 AI 服务流程中的特定用户角色（persona）：
+
+资源 | 对应角色 | 职责
+-- | -- | --
+InferencePool | AI 平台工程师（Inference Platform Engineer） | 管理模型后端实例池与路由扩展
+InferenceObjective | AI 应用开发者 / 调度策略设计者 | 定义单次推理请求的调度目标（如低延迟、高吞吐、特定 LoRA）
+
+### InferencePool（推理池）
+定义
+InferencePool 表示一组专用于推理的 Pod，以及用于向其路由请求的扩展组件（如 Endpoint Picker）。
+在 Gateway API 模型中的定位
+- 它被视为一种 “后端”（backend）资源。
+- 可以使用 InferencePool 替代 Service。
+
+### InferenceObjective（推理目标）
+定义
+InferenceObjective 表示单次推理请求的调度目标或期望属性。
+
+关键特性
+- 一个请求关联一个 InferenceObjective
+- 同一个 InferencePool 可被多个不同 InferenceObjective 的请求使用
+  - 例如：同一组 Llama-3 实例，既可服务“低延迟聊天”请求，也可服务“高吞吐批量摘要”请求
+
+场景 | InferenceObjective 示例
+-- | --
+低延迟在线推理 | { priority: high, maxLatency: 200ms }
+批处理任务 | { priority: low, costOptimized: true }
+使用特定 LoRA 适配器 | { requiredAdapters: ["finance-lora-v1"] }
+需要前缀缓存复用 | { requirePrefixCache: true }
+
+> 工作方式
+> 当请求到达网关时：
+> 1. 网关（或 BBR）解析出请求的 InferenceObjective
+> 2. 将该目标传递给 InferencePool 绑定的 Endpoint Picker
+> 3. EPP 根据 端点能力 + 请求目标，选择最优实例
+
+### 请求处理流程（Request Flow）
+
+<img width="802" height="751" alt="image" src="https://github.com/user-attachments/assets/b97c9baf-2274-4329-8726-c863859826ce" />
+
+以一个 OpenAI API 请求为例：
+1. 网关匹配路由
+  - 基于 Gateway + HTTPRoute / AIGatewayRoute 规则
+  - 确定请求应转发至某个 InferencePool (后端Backend)
+2. 调用 Endpoint Picker (EPP)
+  - 网关将请求上下文（含模型名，可能由 BBR 从 body 提取）发送给 EPP
+3. EPP 查询实时指标
+  - 从 InferencePool 中的候选端点收集 Metrics & Capabilities
+  - （指标拉取可异步进行，依赖缓存或推送机制）
+4. EPP 返回最优实例
+  - 例如：vllm-pod-7b-5f8d9.namespace.svc:8000
+5. 网关转发请求
+  - 将请求精准路由至选定最优实例，完成推理请求
+
+
+### Envoy Ai Gateway with InferencePool
+
+<img width="1280" height="1071" alt="image" src="https://github.com/user-attachments/assets/44040f6e-cd94-42db-967b-2db459056731" />
+
+
+### 工作原理：两种集成方式
+Envoy AI Gateway 支持通过以下两种方式集成 EPP：
+
+### 方式一：HTTPRoute + InferencePool（适用于简单场景）
+对于基础推理任务，可直接使用标准 Gateway API 的 HTTPRoute 资源，配合 InferencePool 自定义资源（CRD）。这种方式配置简单，提供基本的智能路由与自动负载均衡。
+
+<img width="1280" height="941" alt="image" src="https://github.com/user-attachments/assets/5360641e-96d5-4800-9f4b-6e1880483da6" />
+
+```yaml
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: inference-pool-with-httproute
+  namespace: default
+spec:
+  parentRefs:
+    - group: gateway.networking.k8s.io
+      kind: Gateway
+      name: inference-pool-with-httproute
+      namespace: default
+  rules:
+    - backendRefs:
+        # 关连 InferencePool 对象
+        - group: inference.networking.k8s.io
+          kind: InferencePool
+          name: vllm-llama3-8b-instruct
+          namespace: default
+          weight: 1
+      matches:
+        - path:
+            type: PathPrefix
+            value: /
+      timeouts:
+        request: 60s
+```
+
+### 方式二：AIGatewayRoute + InferencePool
+若需更强大的 AI 特定功能（如多模型路由、Token 限流、细粒度可观测性），请使用 Envoy AI Gateway 提供的自定义资源 AIGatewayRoute。
+<img width="1280" height="704" alt="image" src="https://github.com/user-attachments/assets/4f9fbcd2-46b0-484a-813a-c2bc740c4b23" />
+
+
+```yaml
+apiVersion: aigateway.envoyproxy.io/v1alpha1
+kind: AIGatewayRoute
+metadata:
+  name: inference-pool-with-aigwroute
+  namespace: default
+spec:
+  targetRefs:
+    - name: inference-pool-with-aigwroute
+      kind: Gateway
+      group: gateway.networking.k8s.io
+  rules:
+    - matches:
+        - headers:
+            - type: Exact
+              name: x-ai-eg-model
+              value: meta-llama/Llama-3.1-8B-Instruct
+      backendRefs:
+        - group: inference.networking.k8s.io
+          kind: InferencePool
+          name: vllm-llama3-8b-instruct
+    - matches:
+        - headers:
+            - type: Exact
+              name: x-ai-eg-model
+              value: mistral:latest
+      backendRefs:
+        - group: inference.networking.k8s.io
+          kind: InferencePool
+          name: mistral
+    - matches:
+        - headers:
+            - type: Exact
+              name: x-ai-eg-model
+              value: some-cool-self-hosted-model
+      backendRefs:
+        - name: envoy-ai-gateway-basic-testupstream
+```
+
+[Envoy AI Gateway Example](https://github.com/envoyproxy/ai-gateway/tree/main/examples/inference-pool)
+[Aibrix integration Example](https://github.com/googs1025/aibrix/tree/ai-gateway/samples/ai-gateway-integration)
+
+### 模式一：HTTPRoute + InferencePool
+<img width="1280" height="820" alt="image" src="https://github.com/user-attachments/assets/96af67ac-682c-4374-95a4-77d433d78a65" />
+
+流程简化说明：
+1. 客户端发送请求（通常已携带模型标识头，如 x-ai-model: llama-3）
+2. Envoy 触发 Router-level ExtProc
+3. 直接调用 EPP 选择端点
+4. 注入 x-gateway-destination-endpoint 头
+5. 转发至后端，返回响应
+
+### 模式二：AIGatewayRoute + InferencePool
+<img width="1280" height="1147" alt="image" src="https://github.com/user-attachments/assets/53d7958f-6e36-480c-a114-5333da72d84d" />
+
+
+详细流程说明：
+1. 客户端发送 OpenAI 格式请求（如 {"model": "llama-3", "messages": [...]}）
+2. Envoy Proxy 接收请求，触发 Router-level ExtProc（路由层外部处理）
+3. AI Gateway External Processor：
+  - 从请求体中 提取模型名称（如 llama-3）
+  - 调用 Endpoint Picker Provider (EPP)
+4. EPP：
+  - 查询所有候选端点的实时指标（KV 缓存、队列长度等）
+  - 选择最优端点
+  - 返回目标地址（如 pod-123.namespace.svc.cluster.local:8000）
+5. 外部处理器将结果注入请求头：x-gateway-destination-endpoint: <selected-endpoint>
+6. 触发 Upstream-level ExtProc（上游层外部处理），进行：
+  - 请求转换（如添加认证头、修改路径）
+  - Token 使用量预估
+7. 限流服务检查是否超出配额（基于 Token 数）
+8. 若通过，则将请求 转发至选定的后端
+9. 响应返回时，添加使用量元数据（如实际消耗 Token 数）
+
+
+
+### 适配 FusionInfer 方案
+
+- [ ]如果紧急，可以用手动的方式适配，手动创建 InferencePool 等等 yaml 
+- [ ]部署自动化，可以有个类似 modelRouter controller 当 Inference Serving 启动时，把 InferencePool EPP 等等 CRD 创建好
