@@ -152,8 +152,8 @@ spec:
         - name: envoy-ai-gateway-basic-testupstream
 ```
 
-[Envoy AI Gateway Example](https://github.com/envoyproxy/ai-gateway/tree/main/examples/inference-pool)
-[Aibrix integration Example](https://github.com/googs1025/aibrix/tree/ai-gateway/samples/ai-gateway-integration)
+- [Envoy AI Gateway Example](https://github.com/envoyproxy/ai-gateway/tree/main/examples/inference-pool)
+- [Aibrix integration Example](https://github.com/googs1025/aibrix/tree/ai-gateway/samples/ai-gateway-integration)
 
 ### 模式一：HTTPRoute + InferencePool
 <img width="1280" height="820" alt="image" src="https://github.com/user-attachments/assets/96af67ac-682c-4374-95a4-77d433d78a65" />
@@ -191,5 +191,5 @@ spec:
 
 ### 适配 FusionInfer 方案
 
-- [ ]如果紧急，可以用手动的方式适配，手动创建 InferencePool 等等 yaml 
-- [ ]部署自动化，可以有个类似 modelRouter controller 当 Inference Serving 启动时，把 InferencePool EPP 等等 CRD 创建好
+* 如果紧急，可以用手动的方式适配，手动创建 InferencePool 等等 yaml 
+* 部署自动化，可以有个类似 modelRouter controller 当 Inference Serving 启动时，把 InferencePool EPP 等等 CRD 创建好
