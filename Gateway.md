@@ -3,10 +3,6 @@ Gateway
 
 
 
-
-
-
-
 ## Gateway API Inference Extension
 Gateway API Inference Extension 是一个官方的 Kubernetes-sigs 项目，目标是优化在 k8s 上部署 AI Workload 的使用体验。
 
@@ -187,6 +183,9 @@ spec:
 8. 若通过，则将请求 转发至选定的后端
 9. 响应返回时，添加使用量元数据（如实际消耗 Token 数）
 
+### TODO: 
+
+PD 分离的 EPP
 
 
 ### 适配 FusionInfer 方案
