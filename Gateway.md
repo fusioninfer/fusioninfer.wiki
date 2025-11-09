@@ -207,6 +207,45 @@ spec:
 
 Reference: [Disaggregated Prefill/Decode Inference Serving in llm-d](https://github.com/llm-d/llm-d-inference-scheduler/blob/main/docs/dp.md#diagram)
 
+## Precise KV Cache-Aware Routing
+
+### llm-d-kv-cache-manager
+
+#### KV Events Examples
+
+https://github.com/llm-d/llm-d-kv-cache-manager/tree/main/examples/kv_events
+
+##### Offline
+```bash
+go run -ldflags="-extldflags '-L$(pwd)/lib'" examples/kv_events/offline/main.go
+
+I1109 22:57:35.782957   71692 main.go:56] "Starting KV Events Pool Example"
+I1109 22:57:35.783571   71692 indexer.go:70] "NewKVCacheIndexer config" blockSize=256
+I1109 22:57:35.783716   71692 main.go:113] "Created Indexer"
+I1109 22:57:35.783722   71692 main.go:116] "Started Indexer" model="bert-base-uncased"
+I1109 22:57:35.783761   71692 events.go:99] "Creating events pool" config={"zmqEndpoint":"tcp://*:5557","topicFilter":"kv@","concurrency":4}
+I1109 22:57:35.784066   71692 pool.go:98] "Starting sharded event processing pool" workers=4
+I1109 22:57:35.784080   71692 main.go:69] "Events pool started and listening for ZMQ messages"
+I1109 22:57:35.784084   71692 publisher.go:97] "Creating ZMQ publisher (simulating vLLM engines)" endpoint="tcp://localhost:5557"
+I1109 22:57:35.784316   71692 publisher.go:104] "ZMQ publisher created successfully"
+I1109 22:57:35.784410   71692 main.go:124] "@@@ Starting KV Events Demo" model="bert-base-uncased"
+I1109 22:57:35.785165   71692 zmq_subscriber.go:94] "Bound subscriber socket" logger="zmq-subscriber" endpoint="tcp://*:5557"
+Successfully downloaded /var/folders/nv/z0qs8q8n0253wr64dgszlp880000gp/T/huggingface-tokenizer-2657414786/tokenizer.json
+Successfully downloaded /var/folders/nv/z0qs8q8n0253wr64dgszlp880000gp/T/huggingface-tokenizer-2657414786/vocab.txt
+I1109 22:57:37.129633   71692 main.go:131] "@@@ Initial pod scores (should be empty)" pods={}
+I1109 22:57:37.129655   71692 events.go:34] "@@@ Simulating vLLM engine publishing BlockStored events..."
+I1109 22:57:37.129760   71692 publisher.go:81] "Published event batch" topic="kv@vllm-pod1@bert-base-uncased" seq=1
+I1109 22:57:37.129768   71692 events.go:55] "@@@ Published BlockStored event" topic="kv@vllm-pod1@bert-base-uncased" blocks=3
+I1109 22:57:38.130855   71692 events.go:61] "@@@ Waiting for events to be processed..."
+I1109 22:57:41.132448   71692 main.go:144] "@@@ Pod scores after BlockStored events" pods={"vllm-pod1":4}
+I1109 22:57:41.132520   71692 events.go:69] "@@@ Simulating vLLM engine removing some blocks..."
+I1109 22:57:41.132710   71692 publisher.go:81] "Published event batch" topic="kv@vllm-pod1@bert-base-uncased" seq=2
+I1109 22:57:41.132745   71692 events.go:86] "@@@ Published BlockRemoved event" topic="kv@vllm-pod1@bert-base-uncased" blocks=2
+I1109 22:57:44.134235   71692 main.go:157] "@@@ Final pod scores after BlockRemoved events" pods={"vllm-pod1":2}
+I1109 22:57:44.134278   71692 main.go:159] "Events demo completed. Pool continues listening for more events..."
+I1109 22:57:44.134285   71692 main.go:160] "Press Ctrl+C to shutdown"
+```
+
 ### 适配 FusionInfer 方案
 
 * 如果紧急，可以用手动的方式适配，手动创建 InferencePool 等等 yaml 
