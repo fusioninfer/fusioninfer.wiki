@@ -203,7 +203,9 @@ spec:
 
 #### 组件关系
 
-<img width="1296" height="798" alt="image" src="https://github.com/user-attachments/assets/b49af41c-d76d-4b8f-88fc-8ff654c962b0" />
+<img width="700" height="600" alt="image" src="https://github.com/user-attachments/assets/b49af41c-d76d-4b8f-88fc-8ff654c962b0" />
+
+Reference: [Disaggregated Prefill/Decode Inference Serving in llm-d](https://github.com/llm-d/llm-d-inference-scheduler/blob/main/docs/dp.md#diagram)
 
 ### 适配 FusionInfer 方案
 
