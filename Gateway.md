@@ -102,8 +102,8 @@ spec:
 
 ### 方式二：AIGatewayRoute + InferencePool
 若需更强大的 AI 特定功能（如多模型路由、Token 限流、细粒度可观测性），请使用 Envoy AI Gateway 提供的自定义资源 AIGatewayRoute。
-<img width="700" height="600" alt="image" src="https://github.com/user-attachments/assets/4f9fbcd2-46b0-484a-813a-c2bc740c4b23" />
 
+<img width="700" height="600" alt="image" src="https://github.com/user-attachments/assets/4f9fbcd2-46b0-484a-813a-c2bc740c4b23" />
 
 ```yaml
 apiVersion: aigateway.envoyproxy.io/v1alpha1
