@@ -185,7 +185,7 @@ spec:
 
 #### 请求处理流程（Request Flow）
 
-<img width="700" height="600" alt="image" src="https://github.com/user-attachments/assets/31d067b8-9026-4862-9bd4-8ee426a08880" />
+<img width="900" height="600" alt="image" src="https://github.com/user-attachments/assets/31d067b8-9026-4862-9bd4-8ee426a08880" />
 
 - The client sends an inference request to the Ingress Gateway (IGW).
 - The Gateway forwards the request to the EPP scheduler for endpoint selection.
