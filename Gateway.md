@@ -1,9 +1,5 @@
-Gateway
-
-
-
-
 ## Gateway API Inference Extension
+
 Gateway API Inference Extension 是一个官方的 Kubernetes-sigs 项目，目标是优化在 k8s 上部署 AI Workload 的使用体验。
 
 <img width="902" height="457" alt="image" src="https://github.com/user-attachments/assets/3ab217fe-6d17-4cb4-ac15-de50665f674e" />
@@ -63,9 +59,9 @@ InferenceObjective 表示单次推理请求的调度目标或期望属性。
   - 将请求精准路由至选定最优实例，完成推理请求
 
 
-### Envoy Ai Gateway with InferencePool
+### Envoy AI Gateway with InferencePool
 
-<img width="1280" height="1071" alt="image" src="https://github.com/user-attachments/assets/44040f6e-cd94-42db-967b-2db459056731" />
+<img width="700" height="600" alt="image" src="https://github.com/user-attachments/assets/44040f6e-cd94-42db-967b-2db459056731" />
 
 
 ### 工作原理：两种集成方式
@@ -74,7 +70,7 @@ Envoy AI Gateway 支持通过以下两种方式集成 EPP：
 ### 方式一：HTTPRoute + InferencePool（适用于简单场景）
 对于基础推理任务，可直接使用标准 Gateway API 的 HTTPRoute 资源，配合 InferencePool 自定义资源（CRD）。这种方式配置简单，提供基本的智能路由与自动负载均衡。
 
-<img width="1280" height="941" alt="image" src="https://github.com/user-attachments/assets/5360641e-96d5-4800-9f4b-6e1880483da6" />
+<img width="700" height="600" alt="image" src="https://github.com/user-attachments/assets/5360641e-96d5-4800-9f4b-6e1880483da6" />
 
 ```yaml
 apiVersion: gateway.networking.k8s.io/v1
@@ -106,7 +102,7 @@ spec:
 
 ### 方式二：AIGatewayRoute + InferencePool
 若需更强大的 AI 特定功能（如多模型路由、Token 限流、细粒度可观测性），请使用 Envoy AI Gateway 提供的自定义资源 AIGatewayRoute。
-<img width="1280" height="704" alt="image" src="https://github.com/user-attachments/assets/4f9fbcd2-46b0-484a-813a-c2bc740c4b23" />
+<img width="700" height="600" alt="image" src="https://github.com/user-attachments/assets/4f9fbcd2-46b0-484a-813a-c2bc740c4b23" />
 
 
 ```yaml
@@ -152,7 +148,7 @@ spec:
 - [Aibrix integration Example](https://github.com/googs1025/aibrix/tree/ai-gateway/samples/ai-gateway-integration)
 
 ### 模式一：HTTPRoute + InferencePool
-<img width="1280" height="820" alt="image" src="https://github.com/user-attachments/assets/96af67ac-682c-4374-95a4-77d433d78a65" />
+<img width="700" height="600" alt="image" src="https://github.com/user-attachments/assets/96af67ac-682c-4374-95a4-77d433d78a65" />
 
 流程简化说明：
 1. 客户端发送请求（通常已携带模型标识头，如 x-ai-model: llama-3）
@@ -162,7 +158,7 @@ spec:
 5. 转发至后端，返回响应
 
 ### 模式二：AIGatewayRoute + InferencePool
-<img width="1280" height="1147" alt="image" src="https://github.com/user-attachments/assets/53d7958f-6e36-480c-a114-5333da72d84d" />
+<img width="700" height="600" alt="image" src="https://github.com/user-attachments/assets/53d7958f-6e36-480c-a114-5333da72d84d" />
 
 
 详细流程说明：
