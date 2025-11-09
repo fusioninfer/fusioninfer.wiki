@@ -59,7 +59,7 @@ InferenceObjective 表示单次推理请求的调度目标或期望属性。
   - 将请求精准路由至选定最优实例，完成推理请求
 
 
-### Envoy AI Gateway with InferencePool
+## Envoy AI Gateway with InferencePool
 
 <img width="700" height="600" alt="image" src="https://github.com/user-attachments/assets/44040f6e-cd94-42db-967b-2db459056731" />
 
@@ -179,10 +179,31 @@ spec:
 8. 若通过，则将请求 转发至选定的后端
 9. 响应返回时，添加使用量元数据（如实际消耗 Token 数）
 
-### TODO: 
+## PD 分离 
 
-PD 分离的 EPP
+### llm-d 方案
 
+#### 请求处理流程（Request Flow）
+
+<img width="700" height="600" alt="image" src="https://github.com/user-attachments/assets/31d067b8-9026-4862-9bd4-8ee426a08880" />
+
+- The client sends an inference request to the Ingress Gateway (IGW).
+- The Gateway forwards the request to the EPP scheduler for endpoint selection.
+- EPP runs a two-phase scheduling cycle:
+  - First, it selects a Decode (D) Pod using the decode profile.
+  - Then, it decides—based on prompt length, prefix cache hit rate, and the pdThreshold—whether a Prefill (P) Pod is needed.
+  - If needed, it runs the prefill profile to select a P pod.
+- EPP returns only the D pod’s endpoint to the Gateway but injects the P pod’s address (if selected) into the HTTP header x-prefiller-host-port via the PrefillHeaderHandler PreRequest plugin.
+- The Gateway forwards the request to the D node’s sidecar.
+- The sidecar (or the inference server itself, if P/D orchestration is built-in):
+  - Checks for the x-prefiller-host-port header.
+  - If present, it first contacts the P pod to perform prefill (e.g., with max_output_tokens=1) and retrieves the KV cache info.
+  - Then, it forwards the full request (now enriched with prefill results) to the local Decode pod.
+- The Decode pod generates the final response and returns it through the sidecar → gateway → client.
+
+#### 组件关系
+
+<img width="1296" height="798" alt="image" src="https://github.com/user-attachments/assets/b49af41c-d76d-4b8f-88fc-8ff654c962b0" />
 
 ### 适配 FusionInfer 方案
 
