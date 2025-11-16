@@ -96,3 +96,4 @@ vllm serve /model/path \
 ## Reference
 
 - [KAI-Scheduler Topology Aware Scheduling](https://github.com/NVIDIA/KAI-Scheduler/blob/main/docs/topology/README.md)
+- [Multi-Level Topology Aware Scheduling](https://github.com/NVIDIA/KAI-Scheduler/blob/main/docs/topology/multilevel.md)
