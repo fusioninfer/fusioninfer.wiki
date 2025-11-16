@@ -92,3 +92,7 @@ vllm serve /model/path \
   --tensor-parallel-size 8 \
   --pipeline-parallel-size 2
 ```
+
+## Reference
+
+- [KAI-Scheduler Topology Aware Scheduling](https://github.com/NVIDIA/KAI-Scheduler/blob/main/docs/topology/README.md)
