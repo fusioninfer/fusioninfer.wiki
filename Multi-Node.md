@@ -93,6 +93,81 @@ vllm serve /model/path \
   --pipeline-parallel-size 2
 ```
 
+
+## Dynamo + Grove 解耦推理架构记录
+
+Grove + Dynamo 控制面组件
+
+```yaml
+➜  dynamo kubectl get pods | grep grove
+grove-operator-bdf6bd866-kc54m              1/1     Running   4 (14h ago)   6d14h
+➜  dynamo kubectl get pods -ndynamo-kubernetes
+NAME                                                              READY   STATUS    RESTARTS      AGE
+dynamo-platform-dynamo-operator-controller-manager-f79f5b5pfpqt   2/2     Running   2 (14h ago)   16h
+dynamo-platform-etcd-0                                            1/1     Running   1 (14h ago)   16h
+dynamo-platform-nats-0                                            2/2     Running   2 (14h ago)   16h
+```
+
+可以本地测试 Demo: 
+
+```yaml
+apiVersion: nvidia.com/v1alpha1
+kind: DynamoGraphDeployment
+metadata:
+  name: vllm-disagg
+spec:
+  services:
+    Frontend: # 
+      dynamoNamespace: vllm-disagg
+      componentType: frontend
+      replicas: 1
+      extraPodSpec:
+        mainContainer:
+          image: busybox:latest
+          command:
+            - "/bin/sh"
+            - "-c"
+          args:
+            - "while true; do sleep 8000; done"
+          ports:
+            - containerPort: 8000
+    decode:
+      dynamoNamespace: vllm-disagg
+      componentType: worker
+      replicas: 2   # 两个完整 Decode 实例
+      multinode:    # 多节点推理 (1个leader+1个worker)
+        nodeCount: 2
+      extraPodSpec:
+        mainContainer:
+          image: ghcr.io/llm-d/llm-d-inference-sim:latest
+          command: ["./app/llm-d-inference-sim"]
+          args:
+            - "--v=4"
+            - "--port=8000"
+            - "--model=qwen2-7b"
+            - "--data-parallel-size=1"
+          ports:
+            - containerPort: 8000
+    prefill:
+      dynamoNamespace: vllm-disagg
+      componentType: worker
+      replicas: 3 # 三个完整 Prefill 实例
+      multinode:  # 多节点推理 (1个leader+2个worker)
+        nodeCount: 3
+      extraPodSpec:
+        mainContainer:
+          image: ghcr.io/llm-d/llm-d-inference-sim:latest
+          command: ["./app/llm-d-inference-sim"]
+          args:
+            - "--v=4"
+            - "--port=8000"
+            - "--model=qwen2-7b"
+            - "--data-parallel-size=1"
+          ports:
+            - containerPort: 8000
+
+```
+
 ## Reference
 
 - [KAI-Scheduler Topology Aware Scheduling](https://github.com/NVIDIA/KAI-Scheduler/blob/main/docs/topology/README.md)
