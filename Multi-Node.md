@@ -241,6 +241,9 @@ vllm-disagg-0-prefill-0   2m34s
 vllm-disagg-0-prefill-1   2m34s
 ```
 
+<img src="https://github.com/user-attachments/assets/0851c6a6-8876-4598-ae1b-8d3235fea980" alt="tongyi-mermaid-2025-11-19-225741" width="300%">
+
+
 
 ## Reference
 
