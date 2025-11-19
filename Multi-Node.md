@@ -168,6 +168,80 @@ spec:
 
 ```
 
+#### DynamoGraphDeployment（用户入口）
+- API Group: nvidia.com/v1alpha1
+- 作用：用户定义推理服务
+
+```bash
+➜  dynamo kubectl get dgd -A
+NAMESPACE   NAME          AGE
+default     vllm-disagg   4m18s
+```
+
+#### PodCliqueSet（顶层逻辑单元）
+- API Group: grove.io/v1alpha1
+- 作用：统一管理所有组件生命周期
+- 生成方式：由 Dynamo Controller 生成
+
+```bash
+$ kubectl get podcliquesets
+NAME          AGE
+vllm-disagg   13h
+```
+
+#### PodCliqueScalingGroup（协同扩缩组）
+- API Group: grove.io/v1alpha1
+- 作用：绑定 PodCliques，实现联动扩缩
+- 命名规则：{graphName}-{index}-{roleName}
+
+```bash
+$ kubectl get podcliquescalinggroups
+NAME                    AGE
+vllm-disagg-0-prefill   13h
+vllm-disagg-0-decode    13h
+```
+
+#### PodClique（角色+分组）(leader+worker)
+- API Group: grove.io/v1alpha1
+- 作用：定义具有相同角色的一组 Pods
+- 命名规则：{graphName}-{index}-{roleName}-{index}-{roleName}-{ldr or wkr}
+- 示例：
+   - vllm-disagg-0-prefill-0-prefill-ldr
+   - vllm-disagg-0-prefill-0-prefill-wkr
+   - frontend 特殊：无 leader/worker 拆分，仅一个 PodClique
+
+```bash
+➜  dynamo kubectl get podcliques
+NAME                                  AGE
+vllm-disagg-0-decode-0-decode-ldr     2m57s
+vllm-disagg-0-decode-0-decode-wkr     2m57s
+vllm-disagg-0-decode-1-decode-ldr     2m57s
+vllm-disagg-0-decode-1-decode-wkr     2m57s
+vllm-disagg-0-frontend                2m57s
+vllm-disagg-0-prefill-0-prefill-ldr   2m57s
+vllm-disagg-0-prefill-0-prefill-wkr   2m57s
+vllm-disagg-0-prefill-1-prefill-ldr   2m57s
+vllm-disagg-0-prefill-1-prefill-wkr   2m57s
+vllm-disagg-0-prefill-2-prefill-ldr   2m57s
+vllm-disagg-0-prefill-2-prefill-wkr   2m57s
+```
+
+#### PodGang（调度单元）
+- API Group: scheduler.grove.io/v1alpha1
+- 作用：确保一组 Pods 同时调度成功（All-or-Nothing）
+- 由谁创建：Grove Operator 将 PodCliques 转换为 PodGang
+
+
+```bash
+➜  dynamo kubectl get podgangs
+NAME                      AGE
+vllm-disagg-0             2m34s
+vllm-disagg-0-decode-0    2m34s
+vllm-disagg-0-prefill-0   2m34s
+vllm-disagg-0-prefill-1   2m34s
+```
+
+
 ## Reference
 
 - [KAI-Scheduler Topology Aware Scheduling](https://github.com/NVIDIA/KAI-Scheduler/blob/main/docs/topology/README.md)
