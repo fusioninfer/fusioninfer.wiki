@@ -94,7 +94,7 @@ vllm serve /model/path \
 ```
 
 
-## Dynamo + Grove 解耦推理架构记录
+## Dynamo + Grove 推理架构记录
 
 Grove + Dynamo 控制面组件
 
