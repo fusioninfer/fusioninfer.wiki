@@ -241,6 +241,26 @@ vllm-disagg-0-prefill-0   2m34s
 vllm-disagg-0-prefill-1   2m34s
 ```
 
+#### Pod
+
+```bash
+default                   vllm-disagg-0-decode-0-decode-ldr-k2j4s                           0/1     SchedulingGated   0               132m
+default                   vllm-disagg-0-decode-0-decode-wkr-g85fr                           0/1     SchedulingGated   0               132m
+default                   vllm-disagg-0-decode-1-decode-ldr-48gs4                           0/1     SchedulingGated   0               132m
+default                   vllm-disagg-0-decode-1-decode-wkr-hk757                           0/1     SchedulingGated   0               132m
+default                   vllm-disagg-0-frontend-q2pfn                                      0/1     SchedulingGated   0               132m
+default                   vllm-disagg-0-prefill-0-prefill-ldr-kngcq                         0/1     SchedulingGated   0               132m
+default                   vllm-disagg-0-prefill-0-prefill-wkr-f26w4                         0/1     SchedulingGated   0               132m
+default                   vllm-disagg-0-prefill-0-prefill-wkr-jlwmb                         0/1     SchedulingGated   0               132m
+default                   vllm-disagg-0-prefill-1-prefill-ldr-9tsj6                         0/1     SchedulingGated   0               132m
+default                   vllm-disagg-0-prefill-1-prefill-wkr-8mzmh                         0/1     SchedulingGated   0               132m
+default                   vllm-disagg-0-prefill-1-prefill-wkr-sl5nb                         0/1     SchedulingGated   0               132m
+default                   vllm-disagg-0-prefill-2-prefill-ldr-hsk8h                         0/1     SchedulingGated   0               132m
+default                   vllm-disagg-0-prefill-2-prefill-wkr-4mztc                         0/1     SchedulingGated   0               132m
+default                   vllm-disagg-0-prefill-2-prefill-wkr-8mrgk                         0/1     SchedulingGated   0               132m
+
+```
+
 <img src="https://github.com/user-attachments/assets/0851c6a6-8876-4598-ae1b-8d3235fea980" alt="tongyi-mermaid-2025-11-19-225741" width="300%">
 
 
