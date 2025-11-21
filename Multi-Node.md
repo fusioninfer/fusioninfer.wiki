@@ -264,6 +264,128 @@ default                   vllm-disagg-0-prefill-2-prefill-wkr-8mrgk             
 <img src="https://github.com/user-attachments/assets/0851c6a6-8876-4598-ae1b-8d3235fea980" alt="tongyi-mermaid-2025-11-19-225741" width="300%">
 
 
+## Kthena + Volcano 推理架构记录
+
+```yaml
+➜  kthena kubectl get pods -nkthena-system
+NAME                                        READY   STATUS    RESTARTS        AGE
+kthena-controller-manager-bfc68f8dd-ngfpq   1/1     Running   12 (2d6h ago)   5d2h
+kthena-router-5dbd4cc74b-ptp4l              1/1     Running   15 (2d6h ago)   5d2h
+➜  kthena kubectl get pods -nvolcano-system
+NAME                                   READY   STATUS    RESTARTS   AGE
+volcano-admission-65579b9fc4-pn4lm     1/1     Running   0          3m58s
+volcano-controllers-76f4c4c88d-96pxp   1/1     Running   0          3m58s
+volcano-scheduler-6497f47655-vzvsr     1/1     Running   0          3m58s
+```
+
+```yaml
+apiVersion: workload.serving.volcano.sh/v1alpha1
+kind: ModelServing
+metadata:
+  name: vllm-sim-pd
+  namespace: default
+spec:
+  schedulerName: volcano
+  replicas: 2
+  recoveryPolicy: ServingGroupRecreate
+  template:
+    restartGracePeriodSeconds: 60
+    roles:
+      - name: prefill
+        replicas: 2
+        entryTemplate:
+          spec:
+            containers:
+              - name: llm-engine
+                image: ghcr.io/llm-d/llm-d-inference-sim:latest
+                imagePullPolicy: IfNotPresent
+                args:
+                  - "--v=4"
+                  - "--port=8000"
+                  - "--model=qwen2-7b"
+                  - "--data-parallel-size=1"
+                ports:
+                  - containerPort: 8000
+                env:
+                  - name: DEPLOYMENT_NAME
+                    valueFrom:
+                      fieldRef:
+                        fieldPath: metadata.labels['app']
+                  - name: POD_NAME
+                    valueFrom:
+                      fieldRef:
+                        fieldPath: metadata.name
+                  - name: POD_NAMESPACE
+                    valueFrom:
+                      fieldRef:
+                        fieldPath: metadata.namespace
+                  - name: MY_POD_IP
+                    valueFrom:
+                      fieldRef:
+                        fieldPath: status.podIP
+                  - name: PYTHONHASHSEED
+                    value: "1047"
+                  - name: VLLM_SERVER_DEV_MODE
+                    value: "1"
+        workerReplicas: 0
+
+      - name: decode
+        replicas: 2
+        entryTemplate:
+          spec:
+            containers:
+              - name: llm-engine
+                image: ghcr.io/llm-d/llm-d-inference-sim:latest
+                imagePullPolicy: IfNotPresent
+                args:
+                  - "--v=4"
+                  - "--port=8200"
+                  - "--model=qwen2-7b"
+                  - "--data-parallel-size=1"
+                ports:
+                  - containerPort: 8000
+                env:
+                  - name: DEPLOYMENT_NAME
+                    valueFrom:
+                      fieldRef:
+                        fieldPath: metadata.labels['app']
+                  - name: POD_NAME
+                    valueFrom:
+                      fieldRef:
+                        fieldPath: metadata.name
+                  - name: POD_NAMESPACE
+                    valueFrom:
+                      fieldRef:
+                        fieldPath: metadata.namespace
+                  - name: MY_POD_IP
+                    valueFrom:
+                      fieldRef:
+                        fieldPath: status.podIP
+                  - name: PYTHONHASHSEED
+                    value: "1047"
+                  - name: VLLM_SERVER_DEV_MODE
+                    value: "1"
+        workerReplicas: 0
+```
+
+```yaml
+➜  kthena kubectl get modelserving
+NAME          AGE
+vllm-sim-pd   4m39s
+➜  kthena kubectl get podgroups.scheduling.volcano.sh
+NAME                                            STATUS    MINMEMBER   RUNNINGS   AGE
+podgroup-f25ba237-e761-4254-85c2-09fbe8acf1ce   Running   1           8          4m43s
+➜  kthena kubectl get pods
+NAME                             READY   STATUS    RESTARTS   AGE
+vllm-sim-pd-0-decode-0-0         1/1     Running   0          4m48s
+vllm-sim-pd-0-decode-1-0         1/1     Running   0          4m48s
+vllm-sim-pd-0-prefill-0-0        1/1     Running   0          4m48s
+vllm-sim-pd-0-prefill-1-0        1/1     Running   0          4m48s
+vllm-sim-pd-1-decode-0-0         1/1     Running   0          4m47s
+vllm-sim-pd-1-decode-1-0         1/1     Running   0          4m47s
+vllm-sim-pd-1-prefill-0-0        1/1     Running   0          4m48s
+vllm-sim-pd-1-prefill-1-0        1/1     Running   0          4m48s
+```
 
 ## Reference
 
