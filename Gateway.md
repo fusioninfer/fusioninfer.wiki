@@ -251,6 +251,8 @@ I1109 22:57:44.134285   71692 main.go:160] "Press Ctrl+C to shutdown"
 * 如果紧急，可以用手动的方式适配，手动创建 InferencePool 等等 yaml 
 * 部署自动化，可以有个类似 modelRouter controller 当 Inference Serving 启动时，把 InferencePool EPP 等等 CRD 创建好
 
+- 单实例模式：直接创建 HTTPRoute + service 模式
+- PD分离模式：使用 GIE 这套方案
 
 
 ### 补充 EPP 细节
