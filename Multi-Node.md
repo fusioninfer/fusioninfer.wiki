@@ -635,6 +635,10 @@ NAME            STATUS    MINMEMBER   RUNNINGS   AGE
 vllm-sim-pd-0   Running   11          11         3m34s
 ```
 
+<img width="1534" height="525" alt="image" src="https://github.com/user-attachments/assets/b6eb8866-180b-4b4c-bfc1-0418d40d5a44" />
+
+<img width="563" height="227" alt="image" src="https://github.com/user-attachments/assets/e8b0ee6b-3958-43a8-8f0d-e3affeb4969b" />
+
 
 
 ## Reference
