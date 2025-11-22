@@ -266,7 +266,7 @@ I1109 22:57:44.134285   71692 main.go:160] "Press Ctrl+C to shutdown"
 | `InferencePool.selector.label -> Inference Pods` | 通过标签选择器关联到一组后端 Pod。 |
 | `InferenceObjective.reference -> InferencePool` | 定义调度目标，影响 EPP 的决策。 |
 
-<img width="3096" height="1488" alt="whiteboard_exported_image (4)" src="https://github.com/user-attachments/assets/5b5b3ce8-4fe5-4950-8bee-e33eb95fa3b2" />
+<img width="902" height="457" alt="whiteboard_exported_image (4)" src="https://github.com/user-attachments/assets/5b5b3ce8-4fe5-4950-8bee-e33eb95fa3b2" />
 
 #### 架构概览
 
@@ -292,13 +292,13 @@ I1109 22:57:44.134285   71692 main.go:160] "Press Ctrl+C to shutdown"
    - EPP 通过 `watch` 动态感知 `InferencePool` 和 `InferenceObjective` 的变化
    - BBR 和 EPP 都通过 `ext-proc gRPC stream` 与 Gateway 通信
 
-<img width="2788" height="1588" alt="whiteboard_exported_image (3)" src="https://github.com/user-attachments/assets/17de46b4-672e-4a7f-a3a4-68d32036351b" />
+<img width="902" height="457" alt="whiteboard_exported_image (3)" src="https://github.com/user-attachments/assets/17de46b4-672e-4a7f-a3a4-68d32036351b" />
 
 
-<img width="4384" height="3496" alt="whiteboard_exported_image (6)" src="https://github.com/user-attachments/assets/7cc746a9-0c58-457d-83b3-53a60a0327a1" />
+<img width="902" height="457" alt="whiteboard_exported_image (6)" src="https://github.com/user-attachments/assets/7cc746a9-0c58-457d-83b3-53a60a0327a1" />
 
 
 
-<img width="3124" height="2657" alt="whiteboard_exported_image (5)" src="https://github.com/user-attachments/assets/331c5462-931a-465d-ae72-cb7ad0d5d830" />
+<img width="902" height="457" alt="whiteboard_exported_image (5)" src="https://github.com/user-attachments/assets/331c5462-931a-465d-ae72-cb7ad0d5d830" />
 
 
