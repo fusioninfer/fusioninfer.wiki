@@ -268,6 +268,30 @@ I1109 22:57:44.134285   71692 main.go:160] "Press Ctrl+C to shutdown"
 
 <img width="3096" height="1488" alt="whiteboard_exported_image (4)" src="https://github.com/user-attachments/assets/5b5b3ce8-4fe5-4950-8bee-e33eb95fa3b2" />
 
+#### 架构概览
+
+各组件之间的交互关系
+
+| 层级 | 组件 | 作用 |
+|------|------|------|
+| **客户端层** | Client | 发起请求 |
+| **网关层** | Gateway (Envoy) | 接收请求，支持 ext-proc 扩展 |
+| **扩展层** | BBR + EPP | 提供模型路由与智能调度能力 |
+| **控制面资源** | InferencePool, InferenceObjective | 定义后端服务池与调度策略 |
+| **后端层** | Model Server Pods | 实际运行模型的计算节点 |
+
+1. **请求流**：
+   - Client → Gateway → BBR → EPP → Model Server Pod
+
+2. **配置流**：
+   - `HTTPRoute` 引用 `InferencePool`
+   - `InferencePool` 通过 `selector.label` 关联到实际的 `Inference Pods`
+   - `InferenceObjective` 定义调度目标（如最小延迟），被 EPP 监听
+
+3. **控制流**：
+   - EPP 通过 `watch` 动态感知 `InferencePool` 和 `InferenceObjective` 的变化
+   - BBR 和 EPP 都通过 `ext-proc gRPC stream` 与 Gateway 通信
+
 <img width="2788" height="1588" alt="whiteboard_exported_image (3)" src="https://github.com/user-attachments/assets/17de46b4-672e-4a7f-a3a4-68d32036351b" />
 
 
