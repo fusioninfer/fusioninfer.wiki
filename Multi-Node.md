@@ -278,6 +278,8 @@ volcano-controllers-76f4c4c88d-96pxp   1/1     Running   0          3m58s
 volcano-scheduler-6497f47655-vzvsr     1/1     Running   0          3m58s
 ```
 
+### PD 分离架构
+
 ```yaml
 apiVersion: workload.serving.volcano.sh/v1alpha1
 kind: ModelServing
@@ -386,6 +388,254 @@ vllm-sim-pd-1-decode-1-0         1/1     Running   0          4m47s
 vllm-sim-pd-1-prefill-0-0        1/1     Running   0          4m48s
 vllm-sim-pd-1-prefill-1-0        1/1     Running   0          4m48s
 ```
+
+### PD 分离 + mulit node 架构
+
+```yaml
+apiVersion: workload.serving.volcano.sh/v1alpha1
+kind: ModelServing
+metadata:
+  name: vllm-sim-pd
+  namespace: default
+spec:
+  schedulerName: volcano
+  replicas: 1
+  recoveryPolicy: ServingGroupRecreate
+  template:
+    gangPolicy:
+      minRoleReplicas:
+        prefill: 2
+        #decode: 2
+    restartGracePeriodSeconds: 60
+    roles:
+      - name: prefill
+        replicas: 1
+        entryTemplate:
+          spec:
+            containers:
+              - name: llm-engine
+                image: ghcr.io/llm-d/llm-d-inference-sim:latest
+                imagePullPolicy: IfNotPresent
+                args:
+                  - "--v=4"
+                  - "--port=8000"
+                  - "--model=qwen2-7b"
+                  - "--data-parallel-size=1"
+                ports:
+                  - containerPort: 8000
+                env:
+                  - name: DEPLOYMENT_NAME
+                    valueFrom:
+                      fieldRef:
+                        fieldPath: metadata.labels['app']
+                  - name: POD_NAME
+                    valueFrom:
+                      fieldRef:
+                        fieldPath: metadata.name
+                  - name: POD_NAMESPACE
+                    valueFrom:
+                      fieldRef:
+                        fieldPath: metadata.namespace
+                  - name: MY_POD_IP
+                    valueFrom:
+                      fieldRef:
+                        fieldPath: status.podIP
+                  - name: PYTHONHASHSEED
+                    value: "1047"
+                  - name: VLLM_SERVER_DEV_MODE
+                    value: "1"
+        workerReplicas: 2
+        workerTemplate:
+          spec:
+            containers:
+              - name: llm-engine
+                image: ghcr.io/llm-d/llm-d-inference-sim:latest
+                imagePullPolicy: IfNotPresent
+                args:
+                  - "--v=4"
+                  - "--port=8200"
+                  - "--model=qwen2-7b"
+                  - "--data-parallel-size=1"
+                ports:
+                  - containerPort: 8000
+                env:
+                  - name: DEPLOYMENT_NAME
+                    valueFrom:
+                      fieldRef:
+                        fieldPath: metadata.labels['app']
+                  - name: POD_NAME
+                    valueFrom:
+                      fieldRef:
+                        fieldPath: metadata.name
+                  - name: POD_NAMESPACE
+                    valueFrom:
+                      fieldRef:
+                        fieldPath: metadata.namespace
+                  - name: MY_POD_IP
+                    valueFrom:
+                      fieldRef:
+                        fieldPath: status.podIP
+                  - name: PYTHONHASHSEED
+                    value: "1047"
+                  - name: VLLM_SERVER_DEV_MODE
+                    value: "1"
+
+      - name: decode
+        replicas: 2
+        entryTemplate:
+          spec:
+            containers:
+              - name: llm-engine
+                image: ghcr.io/llm-d/llm-d-inference-sim:latest
+                imagePullPolicy: IfNotPresent
+                args:
+                  - "--v=4"
+                  - "--port=8200"
+                  - "--model=qwen2-7b"
+                  - "--data-parallel-size=1"
+                ports:
+                  - containerPort: 8000
+                env:
+                  - name: DEPLOYMENT_NAME
+                    valueFrom:
+                      fieldRef:
+                        fieldPath: metadata.labels['app']
+                  - name: POD_NAME
+                    valueFrom:
+                      fieldRef:
+                        fieldPath: metadata.name
+                  - name: POD_NAMESPACE
+                    valueFrom:
+                      fieldRef:
+                        fieldPath: metadata.namespace
+                  - name: MY_POD_IP
+                    valueFrom:
+                      fieldRef:
+                        fieldPath: status.podIP
+                  - name: PYTHONHASHSEED
+                    value: "1047"
+                  - name: VLLM_SERVER_DEV_MODE
+                    value: "1"
+        workerReplicas: 3
+        workerTemplate:
+          spec:
+            containers:
+              - name: llm-engine
+                image: ghcr.io/llm-d/llm-d-inference-sim:latest
+                imagePullPolicy: IfNotPresent
+                args:
+                  - "--v=4"
+                  - "--port=8200"
+                  - "--model=qwen2-7b"
+                  - "--data-parallel-size=1"
+                ports:
+                  - containerPort: 8000
+                env:
+                  - name: DEPLOYMENT_NAME
+                    valueFrom:
+                      fieldRef:
+                        fieldPath: metadata.labels['app']
+                  - name: POD_NAME
+                    valueFrom:
+                      fieldRef:
+                        fieldPath: metadata.name
+                  - name: POD_NAMESPACE
+                    valueFrom:
+                      fieldRef:
+                        fieldPath: metadata.namespace
+                  - name: MY_POD_IP
+                    valueFrom:
+                      fieldRef:
+                        fieldPath: status.podIP
+                  - name: PYTHONHASHSEED
+                    value: "1047"
+                  - name: VLLM_SERVER_DEV_MODE
+                    value: "1"
+```
+
+
+```bash
+➜  kthena kubectl get pods
+NAME                             READY   STATUS    RESTARTS   AGE
+grove-operator-bdf6bd866-6bqbk   1/1     Running   0          2d11h
+vllm-sim-pd-0-decode-0-0         1/1     Running   0          9s
+vllm-sim-pd-0-decode-0-1         1/1     Running   0          9s
+vllm-sim-pd-0-decode-0-2         1/1     Running   0          9s
+vllm-sim-pd-0-decode-0-3         1/1     Running   0          9s
+vllm-sim-pd-0-decode-1-0         1/1     Running   0          9s
+vllm-sim-pd-0-decode-1-1         1/1     Running   0          9s
+vllm-sim-pd-0-decode-1-2         1/1     Running   0          8s
+vllm-sim-pd-0-decode-1-3         1/1     Running   0          8s
+vllm-sim-pd-0-prefill-0-0        1/1     Running   0          9s
+vllm-sim-pd-0-prefill-0-1        1/1     Running   0          9s
+vllm-sim-pd-0-prefill-0-2        1/1     Running   0          9s
+➜  kthena kubectl get podgroups.scheduling.volcano.sh
+NAME            STATUS    MINMEMBER   RUNNINGS   AGE
+vllm-sim-pd-0   Running   11          11         31s
+➜  kthena kubectl get modelserving
+NAME          AGE
+vllm-sim-pd   5m3s
+➜  kthena vi bb.yaml
+➜  kthena kubectl delete -f bb.yaml
+modelserving.workload.serving.volcano.sh "vllm-sim-pd" deleted
+➜  kthena kubectl apply -f bb.yaml
+modelserving.workload.serving.volcano.sh/vllm-sim-pd created
+➜  kthena kubectl get podgroups.scheduling.volcano.sh -oyaml
+apiVersion: v1
+items:
+- apiVersion: scheduling.volcano.sh/v1beta1
+  kind: PodGroup
+  metadata:
+    annotations:
+      scheduling.k8s.io/group-name: vllm-sim-pd-0
+    creationTimestamp: "2025-11-22T02:47:48Z"
+    generation: 7
+    labels:
+      modelserving.volcano.sh/group-name: vllm-sim-pd-0
+      modelserving.volcano.sh/name: vllm-sim-pd
+    name: vllm-sim-pd-0
+    namespace: default
+    ownerReferences:
+    - apiVersion: workload.serving.volcano.sh/v1alpha1
+      controller: true
+      kind: ModelServing
+      name: vllm-sim-pd
+      uid: 0a0e0c09-3584-4c9e-9a4d-e549164798b3
+    resourceVersion: "11830656"
+    uid: 193b3fd6-cf2b-4b3a-b48b-4bbed8aef0c9
+  spec:
+    minMember: 11
+    minResources: {}
+    minTaskMember:
+      decode-0: 4
+      decode-1: 4
+      prefill-0: 3
+    queue: default
+  status:
+    conditions:
+    - lastTransitionTime: "2025-11-22T02:47:48Z"
+      message: '5/9 tasks in gang unschedulable: pod group is not ready, 11 minAvailable,
+        3 Pending, 6 Bound; Pending: 3 Unschedulable'
+      reason: NotEnoughResources
+      status: "True"
+      transitionID: 59f5cd59-40d2-4873-a5e7-98a679d0fcea
+      type: Unschedulable
+    - lastTransitionTime: "2025-11-22T02:47:54Z"
+      reason: tasks in gang are ready to be scheduled
+      status: "True"
+      transitionID: aa34d063-8be3-40a4-8efb-13d6fae58709
+      type: Scheduled
+    phase: Running
+    running: 11
+kind: List
+metadata:
+  resourceVersion: ""
+➜  kthena kubectl get podgroups.scheduling.volcano.sh
+NAME            STATUS    MINMEMBER   RUNNINGS   AGE
+vllm-sim-pd-0   Running   11          11         3m34s
+```
+
+
 
 ## Reference
 
