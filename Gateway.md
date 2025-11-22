@@ -250,3 +250,31 @@ I1109 22:57:44.134285   71692 main.go:160] "Press Ctrl+C to shutdown"
 
 * 如果紧急，可以用手动的方式适配，手动创建 InferencePool 等等 yaml 
 * 部署自动化，可以有个类似 modelRouter controller 当 Inference Serving 启动时，把 InferencePool EPP 等等 CRD 创建好
+
+
+
+### 补充 EPP 细节
+
+##### API 资源关系图
+
+##### 关键关系
+
+| 关系 | 说明 |
+|------|------|
+| `HTTPRoute.backendRef -> InferencePool` | 将标准 Gateway API 的路由规则指向一个推理服务池。 |
+| `InferencePool.endpointPickerRef -> Service` | 指定由哪个 Service 提供 EPP。 |
+| `InferencePool.selector.label -> Inference Pods` | 通过标签选择器关联到一组后端 Pod。 |
+| `InferenceObjective.reference -> InferencePool` | 定义调度目标，影响 EPP 的决策。 |
+
+<img width="3096" height="1488" alt="whiteboard_exported_image (4)" src="https://github.com/user-attachments/assets/5b5b3ce8-4fe5-4950-8bee-e33eb95fa3b2" />
+
+<img width="2788" height="1588" alt="whiteboard_exported_image (3)" src="https://github.com/user-attachments/assets/17de46b4-672e-4a7f-a3a4-68d32036351b" />
+
+
+<img width="4384" height="3496" alt="whiteboard_exported_image (6)" src="https://github.com/user-attachments/assets/7cc746a9-0c58-457d-83b3-53a60a0327a1" />
+
+
+
+<img width="3124" height="2657" alt="whiteboard_exported_image (5)" src="https://github.com/user-attachments/assets/331c5462-931a-465d-ae72-cb7ad0d5d830" />
+
+
