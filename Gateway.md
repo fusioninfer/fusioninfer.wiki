@@ -350,7 +350,7 @@ I1109 22:57:44.134285   71692 main.go:160] "Press Ctrl+C to shutdown"
    - 后端 Pod 处理完成，返回响应。
    - Gateway 将响应返回给客户端。
 
-<img width="902" height="457" alt="whiteboard_exported_image (6)" src="https://github.com/user-attachments/assets/7cc746a9-0c58-457d-83b3-53a60a0327a1" />
+<img width="902" height="750" alt="whiteboard_exported_image (6)" src="https://github.com/user-attachments/assets/7cc746a9-0c58-457d-83b3-53a60a0327a1" />
 
 #### EPP 内部组件结构图（EPP Internal Architecture）
 
@@ -387,6 +387,6 @@ I1109 22:57:44.134285   71692 main.go:160] "Press Ctrl+C to shutdown"
    - **Pickers**: 最终选择最优 Pod
 
 
-<img width="902" height="457" alt="whiteboard_exported_image (5)" src="https://github.com/user-attachments/assets/331c5462-931a-465d-ae72-cb7ad0d5d830" />
+<img width="902" height="800" alt="whiteboard_exported_image (5)" src="https://github.com/user-attachments/assets/331c5462-931a-465d-ae72-cb7ad0d5d830" />
 
 
