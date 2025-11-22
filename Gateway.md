@@ -103,7 +103,7 @@ spec:
 ### 方式二：AIGatewayRoute + InferencePool
 若需更强大的 AI 特定功能（如多模型路由、Token 限流、细粒度可观测性），请使用 Envoy AI Gateway 提供的自定义资源 AIGatewayRoute。
 
-<img width="700" height="600" alt="image" src="https://github.com/user-attachments/assets/4f9fbcd2-46b0-484a-813a-c2bc740c4b23" />
+<img width="902" height="457" alt="image" src="https://github.com/user-attachments/assets/4f9fbcd2-46b0-484a-813a-c2bc740c4b23" />
 
 ```yaml
 apiVersion: aigateway.envoyproxy.io/v1alpha1
@@ -295,8 +295,96 @@ I1109 22:57:44.134285   71692 main.go:160] "Press Ctrl+C to shutdown"
 <img width="902" height="457" alt="whiteboard_exported_image (3)" src="https://github.com/user-attachments/assets/17de46b4-672e-4a7f-a3a4-68d32036351b" />
 
 
+展示一个推理请求从客户端发起，到最终被后端 Model Server 处理并返回响应的完整时间线。
+
+### 组件职责
+
+| 组件 | 职责 |
+|------|------|
+| **Client** | 发起 OpenAI 兼容 API 请求（如 `/v1/completions`）。 |
+| **Gateway/Envoy** | 网关代理，接收请求，并通过 ext-proc 协议将请求转发给扩展组件。 |
+| **BBR ExtProc** | Body-Based Router，解析请求体中的 `model` 字段，添加 `X-Gateway-Model-Name` 头部。 |
+| **StreamingServer** | EPP 的 gRPC 服务入口，接收来自 Gateway 的 `ProcessingRequest`。 |
+| **Director** | 请求调度协调器，负责调用 Scheduler 并管理上下文。 |
+| **Scheduler** | 核心调度逻辑，执行“Filter → Score → Pick”三阶段算法。 |
+| **Datastore** | 缓存层，提供 InferenceObjective 和 Pod 指标信息。 |
+| **Model Server Pod** | 实际运行模型推理服务（如 vLLM、Triton）的后端实例。 |
+
+### 🔄 流程详解
+
+1. **客户端发起请求**
+   ```http
+   POST /v1/completions
+   {
+     "model": "llama-2"
+   }
+   ```
+
+2. **Gateway 调用 BBR**
+   - Gateway 将请求发送给 `BBR ExtProc`。
+   - BBR 解析请求体，提取 `model` 值，并向请求头中添加：
+     ```
+     X-Gateway-Model-Name: llama-2
+     ```
+
+3. **Gateway 匹配 HTTPRoute**
+   - 使用新增的 `X-Gateway-Model-Name` 头部匹配对应的 `HTTPRoute` 规则。
+
+4. **Gateway 调用 EPP**
+   - Gateway 通过 `ext-proc gRPC stream` 将请求转发给 `StreamingServer`。
+
+5. **EPP 内部调度**
+   - `Director` 收到请求，查询：
+     - `InferenceObjective`（调度目标）
+     - `PodList`（所有候选 Pod 及其指标）
+   - `Scheduler` 执行三阶段调度：
+     - **Filter**: 过滤不健康的 Pod 或资源不足的 Pod。
+     - **Score**: 根据 KV 缓存利用率、队列深度、LoRA 亲和性等打分。
+     - **Pick**: 选择得分最高的 Pod。
+
+6. **转发请求**
+   - `Director` 返回选中的 Pod。
+   - Gateway 将原始请求 **直接转发** 到该 Pod。
+
+7. **响应返回**
+   - 后端 Pod 处理完成，返回响应。
+   - Gateway 将响应返回给客户端。
+
 <img width="902" height="457" alt="whiteboard_exported_image (6)" src="https://github.com/user-attachments/assets/7cc746a9-0c58-457d-83b3-53a60a0327a1" />
 
+#### EPP 内部组件结构图（EPP Internal Architecture）
+
+深入解析 `Endpoint Picker Proxy`（EPP）进程内部的模块划分与数据流。
+
+##### 主要组件
+
+| 组件 | 位置 | 作用 |
+|------|------|------|
+| **main()** | `cmd/epp/main.go` | 启动入口 |
+| **Runner** | `pkg/epp/runner/runner.go` | 启动所有子系统 |
+| **gRPC Server** | 三个独立服务 | 提供 ext-proc、健康检查、指标接口 |
+| **控制器** | `controllers/` | 监控并同步 CRD 状态 |
+| **Datastore** | `datastore.go` | 缓存 CRD 和 Pod 指标 |
+| **Director** | `director.go` | 请求处理协调器 |
+| **Scheduler** | `scheduler.go` | 执行调度算法 |
+| **Plugin Registry** | `plugins/` | 插件化架构，支持可插拔的 Filter/Scorer/Picker |
+
+### 数据流与控制流
+
+1. **启动流程**：
+   - `main()` → `Runner` → 启动 gRPC Server + 控制器
+
+2. **控制器流程**：
+   - `Reconciler` 监听 `InferencePool`, `InferenceObjective`, `Pod` 变化
+   - 更新 `Datastore` 中的状态缓存
+
+3. **请求处理流程**：
+   - `ExtProc Server` 接收请求 → `StreamingServer` → `Director` → `Scheduler` → `Plugin Registry`
+
+4. **插件流程**：
+   - **Filters**: 过滤候选 Pod
+   - **Scorers**: 为 Pod 打分（如 KV 缓存利用率）
+   - **Pickers**: 最终选择最优 Pod
 
 
 <img width="902" height="457" alt="whiteboard_exported_image (5)" src="https://github.com/user-attachments/assets/331c5462-931a-465d-ae72-cb7ad0d5d830" />
